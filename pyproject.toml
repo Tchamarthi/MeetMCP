@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "meetmcp"
+version = "0.1.0"
+description = "Local-first live meeting transcription exposed to coding agents over MCP"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26",
+    "soxr>=0.3",          # streaming resampler (all platforms)
+    "soundfile>=0.12",    # WAV read/write
+    "sounddevice>=0.4",   # microphone capture (PortAudio: macOS, Windows, Linux)
+    "mcp>=1.2",           # official MCP Python SDK (1.x FastMCP or 2.x MCPServer)
+    "openai-whisper>=20240930",
+    # Windows system-audio capture (WASAPI loopback)
+    "soundcard>=0.4.3; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+eval = ["jiwer>=3.0", "rouge-score>=0.1.2", "psutil>=5.9"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+meetmcp-server = "meetmcp.server:main"
+meetmcp-recorder = "meetmcp.recorder:main"
+meetmcp-replay = "meetmcp.replay:main"
+meetmcp-devices = "meetmcp.capture:print_devices"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/meetmcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
